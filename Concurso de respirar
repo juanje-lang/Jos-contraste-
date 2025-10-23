@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Descenso - 150</title>
+    
+    <!-- Carga de Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Carga de Fuentes --><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Configuración de Tailwind --><script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                    // Animación de pulso más intensa
+                    keyframes: {
+                        pulseIntense: {
+                            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                            '50%': { opacity: .7, transform: 'scale(1.02)' },
+                        }
+                    },
+                    animation: {
+                        pulseIntense: 'pulseIntense 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    // Sombras de neón
+                    boxShadow: {
+                        'neon-cyan': '0 0 20px rgba(6, 182, 212, 0.5), 0 0 8px rgba(6, 182, 212, 0.4)',
+                        'neon-red': '0 0 20px rgba(239, 68, 68, 0.5), 0 0 8px rgba(239, 68, 68, 0.4)',
+                    }
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Clases de utilidad para transiciones */
+        .view {
+            transition: opacity 0.5s ease-in-out;
+        }
+        /* Estado base oculto (usaremos JS para quitar 'hidden') */
+        .view.hidden {
+            display: none;
+        }
+        /* Estilo para el contenedor de la imagen */
+        #image-container img {
+            object-fit: contain; /* Asegura que la imagen se vea completa sin cortarse */
+            width: auto; /* Mantiene el ancho automático */
+            height: auto; /* Mantiene la altura automática */
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-black via-blue-950 to-black text-gray-200 font-sans">
+
+    <!-- Contenedor principal centrado --><div id="main-container" class="min-h-screen flex items-center justify-center p-4 overflow-y-auto">
+
+        <!-- VISTA 1: INTRODUCCIÓN --><div id="view-intro" class="view w-full max-w-2xl text-center">
+            <h1 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-blue-400 py-4 mb-4">
+                El último paso sin aliento
+            </h1>
+            <p class="text-2xl text-gray-300 mb-12 italic">
+                Ciento cincuenta. Sin respirar.
+            </p>
+            <p class="text-lg text-gray-400 mb-12 max-w-lg mx-auto">
+                El desafío de JOSÉ CONTRASTE
+            </p>
+            
+            <button id="btn-start-descent"
+                    class="bg-cyan-500 text-gray-900 font-bold text-xl py-4 px-10 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:bg-cyan-400 hover:scale-105 hover:shadow-cyan-500/50 focus:outline-none focus:ring-4 focus:ring-cyan-500 focus:ring-opacity-50">
+                INICIAR DESCENSO
+            </button>
+        </div>
+
+        <!-- VISTA 2: ADVERTENCIA --><div id="view-warning" class="view w-full max-w-2xl text-center hidden">
+            <h2 class="text-4xl font-bold text-yellow-300 mb-6">ADVERTENCIA</h2>
+            <div class="bg-gray-900 border border-yellow-500/50 rounded-lg p-8 shadow-neon-cyan/50 animate-pulseIntense">
+                <p class="text-xl text-gray-200 mb-8 leading-relaxed">
+                    Estás sellando la escotilla. La presión aumentará. El oxígeno es finito. Una vez que comience la cuenta, no podrás volver.
+                </p>
+                <p class="text-2xl text-white font-bold mb-10">
+                    ¿Confirmas tu voluntad?
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="btn-seal-hatch"
+                            class="bg-red-600 text-white font-bold text-lg py-3 px-8 rounded-lg shadow-lg transition duration-300 transform hover:bg-red-500 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50 order-2 sm:order-1">
+                        SELLAR Y DESCENDER
+                    </button>
+                    <button id="btn-return-surface"
+                            class="bg-gray-700 text-gray-300 font-medium py-3 px-8 rounded-lg transition duration-300 hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-gray-500 focus:ring-opacity-50 order-1 sm:order-2">
+                        Regresar a la superficie
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 3: EL DESAFÍO (CONTADOR) --><div id="view-challenge" class="view w-full max-w-2xl text-center hidden">
+            <h2 id="challenge-status" class="text-3xl font-bold text-red-500 mb-8 animate-pulse">
+                ...DESCENSO EN CURSO...
+            </h2>
+            
+            <!-- El contador numérico --><div id="counter-display" class="font-mono text-8xl md:text-9xl font-black text-white my-12">
+                0
+            </div>
+
+            <!-- La barra de progreso (Oxígeno/Tiempo) --><div class="w-full bg-gray-900/50 rounded-full h-8 border-2 border-cyan-400 shadow-neon-cyan overflow-hidden">
+                <div id="progress-bar"
+                     class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-100 ease-linear"
+                     style="width: 0%">
+                </div>
+            </div>
+            
+            <p class="text-gray-400 text-lg mt-8 italic">
+                Aguanta la respiración. Siente la presión.
+            </p>
+        </div>
+
+        <!-- VISTA 4: RECOMPENSA --><div id="view-reward" class="view w-full max-w-3xl text-center hidden">
+            <h2 class="text-5xl font-bold text-gray-100 mb-8">
+                Has llegado.
+            </h2>
+            <p class="text-2xl text-gray-300 mb-12 italic">
+                El silencio es absoluto. La cuenta ha terminado.
+            </p>
+            
+            <!-- 
+              CAMBIO REALIZADO:
+              La tarjeta es un DIV estático. No es un enlace y no contiene la imagen.
+            --><div id="reward-card" class="block bg-black/40 p-8 md:p-12 rounded-lg border border-indigo-500/50 shadow-neon-cyan">
+                
+                <p class="text-xl text-indigo-200 mb-6">El premio prometido:</p>
+                <blockquote class="text-3xl md:text-4xl font-medium text-white italic">
+                    "El premio de José Contraste mirando al mar."
+                </blockquote>
+                <p class="text-gray-400 mt-8 text-lg leading-relaxed">
+                    Has pasado la prueba de aptitud nos vemos en sábado 25
+                </p>
+            </div>
+
+            <!-- 
+              CAMBIO REALIZADO: Nuevo contenedor para la imagen.
+              - `max-w-full`: se asegura de que no exceda el ancho de su padre.
+              - `mx-auto`: la centra.
+              - `max-h-screen-75`: un máximo del 75% de la altura de la pantalla (ajustable).
+              - `flex items-center justify-center`: Centra la imagen dentro del contenedor si es más pequeña.
+            --><div id="image-container" class="hidden mt-8 w-full max-w-xl mx-auto flex items-center justify-center">
+                <img src="https://github.com/juanje-lang/Jos-contraste-/blob/main/adf04ec9-2f53-4536-82a2-deb32537c366.JPG?raw=true"
+                     alt="El premio de José Contraste"
+                     class="rounded-lg shadow-neon-cyan max-w-full max-h-[75vh]"
+                     onerror="this.alt='Error al cargar la imagen. El enlace puede ser incorrecto o privado.'">
+            </div>
+
+            <!-- 
+              CAMBIO REALIZADO:
+              Se ha cambiado de <a> (enlace) a <button> (botón).
+              Se le ha dado un ID "btn-show-image" para controlarlo con JavaScript.
+            --><button id="btn-show-image"
+               class="inline-block mt-12 bg-cyan-500 text-gray-900 font-bold text-xl py-4 px-10 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:bg-cyan-400 hover:scale-105 hover:shadow-cyan-500/50 focus:outline-none focus:ring-4 focus:ring-cyan-500 focus:ring-opacity-50">
+                Nos vemos
+            </button>
+
+            <!-- 
+              CAMBIO REALIZADO:
+              Este es el botón de reinicio, ahora con texto y estilo secundario.
+            --><button id="btn-emerge"
+                    class="block mx-auto mt-8 bg-transparent text-gray-500 font-medium py-2 px-6 rounded-lg transition duration-300 hover:bg-gray-800 hover:text-gray-300 focus:outline-none focus:ring-4 focus:ring-gray-700">
+                Reiniciar Descenso
+            </button>
+        </div>
+    </div>
+
+    <!-- Script principal de la aplicación --><script>
+        // --- INICIALIZACIÓN ---
+        
+        // Obtenemos todas las vistas
+        const views = {
+            intro: document.getElementById('view-intro'),
+            warning: document.getElementById('view-warning'),
+            challenge: document.getElementById('view-challenge'),
+            reward: document.getElementById('view-reward')
+        };
+        
+        // Obtenemos los botones
+        const buttons = {
+            startDescent: document.getElementById('btn-start-descent'),
+            returnSurface: document.getElementById('btn-return-surface'),
+            sealHatch: document.getElementById('btn-seal-hatch'),
+            emerge: document.getElementById('btn-emerge'), // Este es el botón "Reiniciar Descenso"
+            showImage: document.getElementById('btn-show-image') // Botón "Nos vemos"
+        };
+        
+        // Obtenemos los elementos del desafío
+        const challengeElements = {
+            counter: document.getElementById('counter-display'),
+            progressBar: document.getElementById('progress-bar'),
+            status: document.getElementById('challenge-status')
+        };
+        
+        let challengeInterval = null; // Variable para guardar el intervalo del contador
+        const challengeDuration = 15000; // 15 segundos (150 * 100ms)
+        const challengeTarget = 150;
+        const tickRate = 100; // ms
+        let currentCount = 0;
+
+        // --- LÓGICA DE NAVEGACIÓN ---
+
+        /**
+         * Cambia la vista activa. Oculta todas y muestra la solicitada.
+         * @param {string} viewName - El nombre de la vista a mostrar (ej: 'intro', 'warning')
+         */
+        function switchView(viewName) {
+            // Ocultamos todas las vistas
+            for (const key in views) {
+                views[key].classList.add('hidden');
+            }
+            // Mostramos la vista solicitada
+            if (views[viewName]) {
+                views[viewName].classList.remove('hidden');
+            }
+        }
+
+        // --- LÓGICA DEL DESAFÍO ---
+
+        /**
+         * Inicia la simulación del desafío (el contador).
+         */
+        function startChallenge() {
+            currentCount = 0;
+            
+            // Reiniciamos el estado visual
+            challengeElements.counter.textContent = '0';
+            challengeElements.progressBar.style.width = '0%';
+            challengeElements.progressBar.classList.remove('bg-gradient-to-r', 'from-yellow-400', 'to-red-500');
+            challengeElements.progressBar.classList.add('bg-gradient-to-r', 'from-cyan-400', 'to-blue-500');
+            challengeElements.status.textContent = '...DESCENSO EN CURSO...';
+            challengeElements.status.classList.remove('text-red-500');
+            challengeElements.status.classList.add('text-cyan-400');
+            
+            // Limpiamos cualquier intervalo anterior
+            if (challengeInterval) {
+                clearInterval(challengeInterval);
+            }
+            
+            // Iniciamos el nuevo intervalo
+            challengeInterval = setInterval(() => {
+                currentCount++;
+                
+                // Actualizamos el contador
+                challengeElements.counter.textContent = currentCount;
+                
+                // Actualizamos la barra de progreso
+                const progressPercentage = (currentCount / challengeTarget) * 100;
+                challengeElements.progressBar.style.width = `${progressPercentage}%`;
+
+                // Añadimos drama cerca del final (presión)
+                if (currentCount > 120) {
+                    challengeElements.status.textContent = '...PRESIÓN CRÍTICA...';
+                    challengeElements.status.classList.add('text-red-500');
+                    challengeElements.status.classList.remove('text-cyan-400');
+                    challengeElements.progressBar.classList.add('bg-gradient-to-r', 'from-yellow-400', 'to-red-500');
+                    challengeElements.progressBar.classList.remove('bg-gradient-to-r', 'from-cyan-400', 'to-blue-500');
+                }
+                
+                // Fin del desafío
+                if (currentCount >= challengeTarget) {
+                    clearInterval(challengeInterval);
+                    challengeInterval = null;
+                    
+                    // Mostramos la recompensa después de un breve momento
+                    setTimeout(() => {
+                        switchView('reward');
+                    }, 1200); // 1.2 segundos de pausa
+                }
+                
+            }, tickRate);
+        }
+
+        /**
+         * Reinicia el desafío al estado inicial.
+         */
+        function resetChallenge() {
+            if (challengeInterval) {
+                clearInterval(challengeInterval);
+                challengeInterval = null;
+            }
+            currentCount = 0;
+            // Reiniciamos los elementos visuales (por si acaso)
+            challengeElements.counter.textContent = '0';
+            challengeElements.progressBar.style.width = '0%';
+            switchView('intro');
+            
+            // Asegurarse de que la vista de recompensa se reinicia correctamente
+            document.getElementById('reward-card').classList.remove('hidden');
+            buttons.showImage.classList.remove('hidden'); // Aseguramos que el botón "Nos vemos" vuelve a aparecer
+            document.getElementById('image-container').classList.add('hidden'); // Ocultamos la imagen
+        }
+
+        // --- ASIGNACIÓN DE EVENTOS (Cableado) ---
+        
+        // VISTA 1: Intro -> Warning
+        buttons.startDescent.addEventListener('click', () => {
+            switchView('warning');
+        });
+
+        // VISTA 2: Warning -> Intro
+        buttons.returnSurface.addEventListener('click', () => {
+            switchView('intro');
+        });
+        
+        // VISTA 2: Warning -> Challenge (¡Aquí empieza la acción!)
+        buttons.sealHatch.addEventListener('click', () => {
+            switchView('challenge');
+            startChallenge(); // Iniciamos el contador
+        });
+        
+        // VISTA 4: Botón de reinicio -> Intro
+        buttons.emerge.addEventListener('click', () => {
+            resetChallenge();
+        });
+        
+        // CAMBIO REALIZADO: Nuevo evento para el botón "Nos vemos"
+        buttons.showImage.addEventListener('click', () => {
+            // Oculta la tarjeta y el botón "Nos vemos"
+            document.getElementById('reward-card').classList.add('hidden');
+            buttons.showImage.classList.add('hidden');
+            
+            // Muestra el contenedor de la imagen
+            document.getElementById('image-container').classList.remove('hidden');
+        });
+
+        // --- INICIO ---
+        // Aseguramos que solo la vista de 'intro' esté visible al cargar.
+        switchView('intro');
+
+    </script>
+
+</body>
+</html>
+
